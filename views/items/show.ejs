@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<% const fmt = d => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); %>
+<section class="container py-5"><div class="row g-4">
+<div class="col-lg-6"><div class="detail-img"><% if (item.image) { %><img src="<%= item.image %>" alt="<%= item.title %>"><% } else { %><i class="bi bi-box-seam" aria-hidden="true"></i><% } %></div>
+<div class="qr-card"><img src="<%= qrUrl %>" width="110" height="110" alt="QR code for report <%= item.reportId %>"><div><strong>Share this report</strong><p class="small text-secondary mb-2">The QR code opens a safe public page. No private details are shown.</p><a class="btn btn-ll-ghost btn-sm" href="<%= qrUrl %>" download="backtoyou-<%= item.reportId %>.png">Download QR</a></div></div></div>
+<div class="col-lg-6"><span class="badge-ll badge-<%= item.type %>"><%= item.type === 'found' ? 'Found' : 'Lost' %></span> <span class="badge-ll badge-status"><%= item.status %></span>
+<h1 class="h3 fw-bold mt-2"><%= item.title %></h1><p class="text-secondary">Report <%= item.reportId %></p><p><%= item.description %></p>
+<dl class="detail-list"><dt>Category</dt><dd><%= item.category %></dd><dt>Location</dt><dd><%= item.location %></dd>
+<dt>Date</dt><dd><%= new Date(item.dateEvent).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %><%= item.timeApprox ? ', around ' + item.timeApprox : '' %></dd>
+<% if (item.color) { %><dt>Colour</dt><dd><%= item.color %></dd><% } %><% if (item.brand) { %><dt>Brand</dt><dd><%= item.brand %></dd><% } %>
+<% if (item.type === 'found' && item.storage) { %><dt>Currently</dt><dd><%= STORAGE[item.storage] %></dd><% } %>
+<% if (item.reward) { %><dt>Reward</dt><dd><%= item.reward %></dd><% } %>
+<% if (item.identifiers) { %><dt>Private marks</dt><dd><%= item.identifiers %></dd><% } %></dl>
+<% if (item.status === 'expired' && canManage) { %><div class="alert alert-warning">This report is over <%= expiryDays %> days old and was moved to review, so it is hidden from browsing.
+<form class="mt-2" method="post" action="/items/<%= item._id %>/renew"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ll btn-sm" type="submit">Renew this report</button></form></div><% } %>
+<% if (item.type === 'found' && item.status === 'active' && !owner) { %><div class="mb-3">
+<% if (myClaim) { %><a class="btn btn-ll" href="/claims/<%= myClaim._id %>">View my claim</a>
+<% } else if (user) { %><a class="btn btn-ll" href="/items/<%= item._id %>/claim">Claim this item</a>
+<% } else { %><a class="btn btn-ll" href="/login">Log in to claim this item</a><% } %></div><% } %>
+<% if (owner && item.type === 'found') { %><p><a href="/claims"><%= claimCount %> claim<%= claimCount === 1 ? '' : 's' %> on this item</a></p><% } %>
+<% if (canManage) { %><div class="d-flex gap-2 flex-wrap">
+<% if (item.status === 'active') { %><a class="btn btn-ll-ghost" href="/items/<%= item._id %>/edit">Edit report</a><% } %>
+<% if (!['recovered', 'expired'].includes(item.status)) { %><form method="post" action="/items/<%= item._id %>/recover"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ll" type="submit">Mark as recovered</button></form><% } %>
+<form method="post" action="/items/<%= item._id %>/delete" data-confirm="Delete this report? This cannot be undone."><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ll-ghost" type="submit">Delete report</button></form></div><% } %>
+<% if (canFlag) { %><details class="flag-box mt-4"><summary>Report a problem with this listing</summary>
+<% if (alreadyFlagged) { %><p class="small text-secondary mt-2 mb-0">You already reported this listing. Campus staff will review it.</p>
+<% } else { %><form class="mt-2" method="post" action="/items/<%= item._id %>/flag"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label class="form-label small fw-semibold" for="reason">Reason</label><select class="form-select form-select-sm mb-2" id="reason" name="reason" required><option value="">Choose</option><option value="fraud">Looks fraudulent</option><option value="inappropriate">Inappropriate</option><option value="spam">Spam or duplicate</option><option value="other">Other</option></select>
+<textarea class="form-control form-control-sm mb-2" name="details" rows="2" maxlength="300" placeholder="Details (optional)" aria-label="Details"></textarea><button class="btn btn-ll-ghost btn-sm" type="submit">Send report</button></form><% } %></details><% } %>
+<% if (timeline.length) { %><h2 class="h5 fw-bold mt-4">Activity timeline</h2><ol class="timeline"><% timeline.forEach(t => { %><li><strong><%= t.label %></strong><span><%= t.who %> &middot; <%= fmt(t.at) %></span><% if (t.note) { %><em><%= t.note %></em><% } %></li><% }) %></ol><% } %>
+</div></div>
+<% if (matches.length) { %><div class="match-box mt-4"><h2 class="h5 fw-bold">Potential matches</h2>
+<p class="small text-secondary mb-3">A high score is a suggestion, not proof of ownership. Every claim still goes through verification.</p>
+<% matches.forEach(m => { %><a class="match-row" href="/items/<%= m.item._id %>"><span class="score"><%= m.score %>%</span><span><strong><%= m.item.title %></strong><br><small class="text-secondary"><%= m.item.location %> &middot; <%= m.reasons.join(', ') %></small></span></a><% }) %></div><% } %>
+<% if (related.length) { %><h2 class="h4 fw-bold mt-5 mb-3">Possibly related</h2><div class="row g-3"><% related.forEach(it => { %><div class="col-6 col-lg-3"><%- include('../partials/itemCard', { it }) %></div><% }) %></div><% } %></section>
+<%- include('../partials/footer') %>

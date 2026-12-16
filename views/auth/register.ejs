@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<section class="container auth-wrap"><div class="auth-card wide"><h1 class="h3 fw-bold mb-1">Create your account</h1><p class="text-secondary">New accounts start as students. Faculty, security, and admin roles are assigned by an administrator.</p>
+<form method="post" action="/register" novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="row g-x-3">
+<div class="col-md-6"><%- include('../partials/field', { name: 'name', label: 'Full name', ac: 'name', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'email', label: 'College email', type: 'email', ac: 'email', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'institutionalId', label: 'Student or faculty ID', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'phone', label: 'Phone (optional)', type: 'tel', ac: 'tel', req: false, errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'department', label: 'Department', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'course', label: 'Course or program', errors, old }) %></div>
+<div class="col-md-6 mb-3"><label class="form-label fw-semibold" for="year">Academic year</label>
+<select class="form-select <%= errors.year ? 'is-invalid' : '' %>" id="year" name="year" required><option value="">Choose</option>
+<% [1,2,3,4,5,6].forEach(y => { %><option value="<%= y %>" <%= String(old.year) === String(y) ? 'selected' : '' %>>Year <%= y %></option><% }) %></select>
+<% if (errors.year) { %><div class="invalid-feedback d-block"><%= errors.year.msg %></div><% } %></div><div class="col-md-6"></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'password', label: 'Password', type: 'password', ac: 'new-password', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'confirm', label: 'Confirm password', type: 'password', ac: 'new-password', errors, old }) %></div></div>
+<button class="btn btn-ll w-100" type="submit">Create account</button></form>
+<p class="mt-3 mb-0 small">Already registered? <a href="/login">Log in</a></p></div></section>
+<%- include('../partials/footer') %>

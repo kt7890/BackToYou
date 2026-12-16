@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<% const label = s => s.replace('_', ' '); %>
+<section class="container py-5"><h1 class="h3 fw-bold mb-4">Claims</h1>
+<% [['Claims on items you manage', incoming, true], ['Your claims', mine, false]].forEach(sec => { %>
+<h2 class="h5 fw-bold mb-3"><%= sec[0] %></h2>
+<% if (sec[1].length) { %><div class="table-responsive mb-5"><table class="table table-ll align-middle"><thead><tr><th>Item</th><% if (sec[2]) { %><th>Claimant</th><% } %><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody>
+<% sec[1].forEach(c => { %><tr><td><%= c.item ? c.item.title : 'Deleted item' %></td><% if (sec[2]) { %><td><%= c.claimant ? c.claimant.name : '' %></td><% } %><td><span class="badge-ll badge-status s-<%= c.status %>"><%= label(c.status) %></span></td><td><%= new Date(c.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %></td><td><a href="/claims/<%= c._id %>">Open</a></td></tr><% }) %></tbody></table></div>
+<% } else { %><div class="empty mb-5"><i class="bi bi-clipboard-check" aria-hidden="true"></i><p><%= sec[2] ? 'No claims on your found items yet.' : 'You have not claimed anything. Open a found item that looks like yours and choose Claim this item.' %></p></div><% } %>
+<% }) %></section>
+<%- include('../partials/footer') %>

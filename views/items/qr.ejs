@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<section class="container py-5 mw-560"><div class="auth-card mw-none"><span class="badge-ll badge-<%= item.type %>"><%= item.type === 'found' ? 'Found' : 'Lost' %></span> <span class="badge-ll badge-status"><%= item.status %></span>
+<% if (item.image) { %><img class="img-fluid rounded my-3" src="<%= item.image %>" alt="<%= item.title %>"><% } %>
+<h1 class="h4 fw-bold mt-2"><%= item.title %></h1><p class="text-secondary mb-2">Report <%= item.reportId %> &middot; <%= item.category %></p>
+<p class="mb-1"><i class="bi bi-geo-alt"></i> <%= item.location %></p><p class="mb-1">Date: <%= new Date(item.dateEvent).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) %></p>
+<% if (item.type === 'found' && item.storage) { %><p class="mb-1">Currently: <%= STORAGE[item.storage] %></p><% } %>
+<p class="small text-secondary mt-3">Private details are never shown on this page. To claim or contact, log in and open the full report.</p>
+<a class="btn btn-ll" href="/items/<%= item._id %>">Open full report</a></div></section>
+<%- include('../partials/footer') %>

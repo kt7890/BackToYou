@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<section class="container py-5 mw-720"><h1 class="h3 fw-bold">Claim: <%= item.title %></h1>
+<p class="text-secondary">Answer these questions as only the owner could. The finder reviews your answers before anything is handed over.</p>
+<% errors.forEach(e => { %><div class="alert alert-danger" role="alert"><%= e %></div><% }) %>
+<form class="auth-card wide mw-none" method="post" action="/items/<%= item._id %>/claim"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<% questions.forEach((q, i) => { %><div class="mb-3"><label class="form-label fw-semibold" for="a<%= i %>"><%= q %></label><textarea class="form-control" id="a<%= i %>" name="answer_<%= i %>" rows="2" maxlength="300" required><%= old['answer_' + i] || '' %></textarea></div><% }) %>
+<div class="mb-3"><label class="form-label fw-semibold" for="proof">Anything else that proves ownership (optional)</label><textarea class="form-control" id="proof" name="proof" rows="2" maxlength="500"><%= old.proof || '' %></textarea></div>
+<button class="btn btn-ll" type="submit">Submit claim</button> <a class="btn btn-ll-ghost" href="/items/<%= item._id %>">Cancel</a></form></section>
+<%- include('../partials/footer') %>

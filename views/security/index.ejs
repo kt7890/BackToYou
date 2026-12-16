@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'security', active: 'overview' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold mb-3">Custody desk</h1><h2 class="h5 fw-bold">Approved claims awaiting handover</h2>
+<% if (pending.length) { %><div class="table-responsive mb-4"><table class="table table-ll"><tbody><% pending.forEach(c => { %><tr><td><%= c.item ? c.item.title : 'Deleted item' %></td><td><%= c.claimant ? c.claimant.name : '' %></td><td class="text-end"><a href="/claims/<%= c._id %>">Record handover</a></td></tr><% }) %></tbody></table></div>
+<% } else { %><div class="empty mb-4"><p>No handovers pending.</p></div><% } %>
+<h2 class="h5 fw-bold">Items in custody</h2>
+<% if (stored.length) { %><div class="table-responsive"><table class="table table-ll align-middle"><thead><tr><th>Item</th><th>Location</th><th>Update</th></tr></thead><tbody>
+<% stored.forEach(i => { %><tr><td><a href="/security/items/<%= i._id %>"><%= i.title %></a><br><small class="text-secondary"><%= i.reportId %></small></td><td><%= STORAGE[i.storage] %></td>
+<td><form class="d-flex flex-wrap gap-1" method="post" action="/security/items/<%= i._id %>/storage"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select class="form-select form-select-sm w-auto" name="storage" aria-label="New storage for <%= i.title %>"><% Object.entries(STORAGE).forEach(s => { %><option value="<%= s[0] %>" <%= i.storage === s[0] ? 'selected' : '' %>><%= s[1] %></option><% }) %></select><input class="form-control form-control-sm w-auto" name="note" maxlength="200" placeholder="Note" aria-label="Note"><button class="btn btn-ll-ghost btn-sm">Log</button></form></td></tr><% }) %></tbody></table></div>
+<% } else { %><div class="empty"><i class="bi bi-shield-check" aria-hidden="true"></i><p>Nothing deposited with security yet. Use Register an item when someone hands one in.</p></div><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

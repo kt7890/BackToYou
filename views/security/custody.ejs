@@ -1,0 +1,7 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'security', active: 'overview' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold">Chain of custody</h1><p class="text-secondary"><a href="/items/<%= item._id %>"><%= item.title %></a> &middot; <%= item.reportId %> &middot; now: <%= item.storage ? STORAGE[item.storage] : 'n/a' %></p>
+<ol class="timeline"><% entries.forEach(e => { %><li><strong><%= e.action.replace(/[._]/g, ' ') %></strong><span><%= e.actor ? e.actor.name + ' (' + e.actor.role + ')' : '' %> &middot; <%= new Date(e.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></span><% if (e.meta && e.meta.to) { %><em><%= STORAGE[e.meta.from] || 'start' %> to <%= STORAGE[e.meta.to] %><%= e.meta.note ? ': ' + e.meta.note : '' %></em><% } %></li><% }) %></ol>
+<% if (!entries.length) { %><div class="empty"><p>No events recorded.</p></div><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

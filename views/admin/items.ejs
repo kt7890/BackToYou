@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'admin', active: 'items' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold mb-3">Listings</h1>
+<div class="d-flex flex-wrap gap-2 mb-3"><% ['', 'active', 'claimed', 'recovered', 'flagged', 'expired'].forEach(s => { %><a class="chip <%= status === s ? 'border-primary' : '' %>" href="/admin/items<%= s ? '?status=' + s : '' %>"><%= s || 'All' %></a><% }) %></div>
+<% if (items.length) { %><div class="table-responsive"><table class="table table-ll align-middle"><thead><tr><th>Item</th><th>Type</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>
+<% items.forEach(i => { %><tr><td><a href="/items/<%= i._id %>"><%= i.title %></a><br><small class="text-secondary"><%= i.reportId %></small></td><td><%= i.type %></td><td><%= i.reporter ? i.reporter.name : 'Removed user' %></td>
+<td><form class="d-flex gap-1" method="post" action="/admin/items/<%= i._id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select class="form-select form-select-sm" name="status" aria-label="Status for <%= i.title %>"><% ['active','flagged','expired','recovered'].forEach(s => { %><option <%= i.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select><button class="btn btn-ll-ghost btn-sm">Save</button></form></td>
+<td><form method="post" action="/items/<%= i._id %>/delete" data-confirm="Remove this listing permanently?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ll-ghost btn-sm">Remove</button></form></td></tr><% }) %></tbody></table></div>
+<% } else { %><div class="empty"><i class="bi bi-boxes" aria-hidden="true"></i><p>No listings with this status.</p></div><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

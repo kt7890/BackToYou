@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'user', active: type }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold mb-3">My <%= type %> reports</h1>
+<% if (items.length) { %><div class="table-responsive"><table class="table table-ll align-middle"><thead><tr><th>Item</th><th>Report</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>
+<% items.forEach(i => { %><tr><td><a href="/items/<%= i._id %>"><%= i.title %></a></td><td><%= i.reportId %></td><td><span class="badge-ll badge-status"><%= i.status %></span></td><td><%= new Date(i.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %></td>
+<td class="text-nowrap"><% if (i.status === 'active') { %><a class="me-2" href="/items/<%= i._id %>/edit">Edit</a><% } %><a href="/items/<%= i._id %>">Open</a></td></tr><% }) %></tbody></table></div>
+<% } else { %><div class="empty"><i class="bi bi-inbox" aria-hidden="true"></i><p>No <%= type %> reports yet.</p><a class="btn btn-ll" href="/items/new/<%= type %>">Report <%= type %> item</a></div><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,6 @@
+<%- include('../partials/header') %>
+<section class="container py-5 mw-760"><div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 fw-bold m-0">Notifications</h1>
+<form method="post" action="/notifications/read-all"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-ll-ghost btn-sm" type="submit">Mark all as read</button></form></div>
+<% if (list.length) { %><ul class="notif-list"><% list.forEach(n => { %><li class="<%= n.read ? '' : 'unread' %>"><a href="/notifications/<%= n._id %>/open"><%= n.message %></a><small><%= new Date(n.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></small></li><% }) %></ul>
+<% } else { %><div class="empty"><i class="bi bi-bell" aria-hidden="true"></i><p>Nothing yet. You will see matches and claim updates here.</p></div><% } %></section>
+<%- include('../partials/footer') %>

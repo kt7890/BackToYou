@@ -1,0 +1,30 @@
+const router = require('express').Router();
+const d = require('../controllers/dashboardController');
+const a = require('../controllers/adminController');
+const s = require('../controllers/securityController');
+const v = require('../middleware/validation');
+const { requireLogin: login, requireRole } = require('../middleware/auth');
+// Note: guards are applied per route. A router-wide router.use(login) would also
+// intercept public pages such as /login and /register and cause a redirect loop.
+router.get('/dashboard', login, d.overview);
+router.get('/dashboard/reports', login, d.reports);
+router.get('/dashboard/matches', login, d.matches);
+router.get('/dashboard/profile', login, d.profile);
+router.post('/dashboard/profile', login, v.profile, d.updateProfile);
+router.post('/dashboard/password', login, v.password, d.changePassword);
+const admin = [login, requireRole('admin')];
+router.get('/admin', admin, a.index);
+router.get('/admin/users', admin, a.users);
+router.post('/admin/users/:id/role', admin, a.setRole);
+router.post('/admin/users/:id/status', admin, a.setStatus);
+router.get('/admin/items', admin, a.items);
+router.post('/admin/items/:id/status', admin, a.setItemStatus);
+router.get('/admin/flags', admin, a.flags);
+router.post('/admin/flags/:id/resolve', admin, a.resolveFlag);
+router.get('/admin/settings', admin, a.showSettings);
+router.post('/admin/settings', admin, a.saveSettings);
+const staff = [login, requireRole('security', 'admin')];
+router.get('/security', staff, s.index);
+router.get('/security/items/:id', staff, s.custody);
+router.post('/security/items/:id/storage', staff, s.setStorage);
+module.exports = router;

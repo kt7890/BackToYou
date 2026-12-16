@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'user', active: 'profile' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold mb-3">Profile & settings</h1>
+<form class="auth-card mb-4 mw-none" method="post" action="/dashboard/profile" novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<p class="small text-secondary">Email: <%= user.email %> &middot; ID: <%= user.institutionalId %></p><div class="row">
+<div class="col-md-6"><%- include('../partials/field', { name: 'name', label: 'Full name', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'phone', label: 'Phone (optional)', type: 'tel', req: false, errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'department', label: 'Department', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'course', label: 'Course', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/select', { name: 'year', label: 'Academic year', options: [['1','Year 1'],['2','Year 2'],['3','Year 3'],['4','Year 4'],['5','Year 5'],['6','Year 6']], errors, old: { year: String(old.year || '') } }) %></div></div>
+<button class="btn btn-ll" type="submit">Save profile</button></form>
+<form class="auth-card mw-none" method="post" action="/dashboard/password" novalidate><input type="hidden" name="_csrf" value="<%= csrfToken %>"><h2 class="h5 fw-bold">Change password</h2>
+<%- include('../partials/field', { name: 'current', label: 'Current password', type: 'password', ac: 'current-password', errors: pwErrors, old: {} }) %>
+<%- include('../partials/field', { name: 'password', label: 'New password', type: 'password', ac: 'new-password', errors: pwErrors, old: {} }) %>
+<%- include('../partials/field', { name: 'confirm', label: 'Confirm new password', type: 'password', ac: 'new-password', errors: pwErrors, old: {} }) %>
+<button class="btn btn-ll" type="submit">Change password</button></form>
+</div></div></div>
+<%- include('../partials/footer') %>

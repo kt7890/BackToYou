@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'admin', active: 'overview' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold mb-3">Analytics</h1>
+<div class="row g-3 text-center mb-3"><% [['Users', stats.users], ['Lost reports', stats.lost], ['Found reports', stats.found], ['Recoveries', stats.recovered], ['Pending claims', stats.pendingClaims], ['Flagged listings', stats.flagged], ['Open abuse reports', stats.openFlags]].forEach(s => { %><div class="col-6 col-md-4"><div class="stat"><div class="stat-n"><%= s[1] %></div><div class="stat-l"><%= s[0] %></div></div></div><% }) %></div>
+<div class="row g-3 text-center mb-4"><% [['Recovery rate', kpi.recoveryRate + '%'], ['Claim approval rate', kpi.approvalRate + '%'], ['Avg. recovery time', kpi.avgDays === null ? 'No data yet' : kpi.avgDays + ' days']].forEach(s => { %><div class="col-12 col-md-4"><div class="stat"><div class="stat-n"><%= s[1] %></div><div class="stat-l"><%= s[0] %></div></div></div><% }) %></div>
+<% if (total === 0) { %><div class="empty"><i class="bi bi-bar-chart" aria-hidden="true"></i><p>Charts appear once reports exist.</p></div><% } else { %>
+<div id="chart-data" data-json="<%= JSON.stringify(charts) %>"></div>
+<div class="row g-3"><div class="col-12"><div class="chart-card"><h2 class="h6 fw-bold">Reports per month</h2><canvas id="cMonthly" height="110" role="img" aria-label="Bar chart of lost and found reports per month"></canvas></div></div>
+<div class="col-md-6"><div class="chart-card"><h2 class="h6 fw-bold">Most lost categories</h2><canvas id="cCat" role="img" aria-label="Chart of reports by category"></canvas></div></div>
+<div class="col-md-6"><div class="chart-card"><h2 class="h6 fw-bold">Frequent locations</h2><canvas id="cLoc" role="img" aria-label="Chart of reports by location"></canvas></div></div></div>
+<h2 class="h6 fw-bold mt-4">Campus hotspots</h2><p class="small text-secondary">Darker tiles mean more reports at that location.</p>
+<div class="heat-grid"><% heat.forEach(h => { %><div class="heat heat-<%= h.level %>"><strong><%= h.name %></strong><span><%= h.total %> report<%= h.total === 1 ? '' : 's' %></span><small><%= h.lost %> lost &middot; <%= h.found %> found</small></div><% }) %></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script src="/js/admin-charts.js"></script><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

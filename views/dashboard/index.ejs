@@ -1,0 +1,11 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'user', active: 'overview' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold">Hello, <%= user.name.split(' ')[0] %></h1><p class="text-secondary"><%= user.role === 'faculty' ? 'Faculty or staff' : user.role.charAt(0).toUpperCase() + user.role.slice(1) %> &middot; <%= user.department %></p>
+<div class="row g-3 text-center mb-4"><% [['Lost reports', counts.lost], ['Found reports', counts.found], ['Active claims', counts.activeClaims], ['Recovered', counts.recovered], ['Potential matches', counts.matches]].forEach(s => { %>
+<div class="col-6 col-md-4"><div class="stat"><div class="stat-n"><%= s[1] %></div><div class="stat-l"><%= s[0] %></div></div></div><% }) %></div>
+<div class="d-flex gap-2 mb-4"><a class="btn btn-ll" href="/items/new/lost">Report lost</a><a class="btn btn-ll-ghost" href="/items/new/found">Report found</a></div>
+<h2 class="h5 fw-bold">Recent activity</h2>
+<% if (activity.length) { %><ol class="timeline"><% activity.forEach(a => { %><li><strong><%= ACTIONS[a.action] || a.action %></strong><span><%= new Date(a.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></span></li><% }) %></ol>
+<% } else { %><div class="empty"><i class="bi bi-clock-history" aria-hidden="true"></i><p>Your activity will appear here once you report or claim something.</p></div><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

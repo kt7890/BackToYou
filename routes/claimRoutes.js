@@ -1,0 +1,15 @@
+const router = require('express').Router();
+const c = require('../controllers/claimController');
+const n = require('../controllers/notificationController');
+const { requireLogin: login } = require('../middleware/auth');
+router.get('/items/:id/claim', login, c.showNew);
+router.post('/items/:id/claim', login, c.create);
+router.get('/claims', login, c.index);
+router.get('/claims/:id', login, c.show);
+router.post('/claims/:id/decision', login, c.decide);
+router.post('/claims/:id/respond', login, c.respond);
+router.post('/claims/:id/complete', login, c.complete);
+router.get('/notifications', login, n.index);
+router.get('/notifications/:id/open', login, n.open);
+router.post('/notifications/read-all', login, n.readAll);
+module.exports = router;

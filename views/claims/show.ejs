@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+<% const label = s => s.replace('_', ' '), st = claim.status, open = ['pending', 'under_review'].includes(st); %>
+<section class="container py-5"><div class="row g-4"><div class="col-lg-7">
+<span class="badge-ll badge-status s-<%= st %>"><%= label(st) %></span>
+<h1 class="h3 fw-bold mt-2"><a class="text-decoration-none" href="/items/<%= claim.item._id %>"><%= claim.item.title %></a></h1>
+<p class="text-secondary"><%= claim.item.reportId %> &middot; claimed by <%= claim.claimant.name %></p>
+<% if (isManager) { %><h2 class="h6 fw-bold">Answers</h2><% claim.answers.forEach(a => { %><div class="qa"><div class="small text-secondary"><%= a.question %></div><div><%= a.answer %></div></div><% }) %>
+<% if (claim.proof) { %><div class="qa"><div class="small text-secondary">Extra proof</div><div><%= claim.proof %></div></div><% } %>
+<% if (claim.item.identifiers) { %><div class="alert alert-secondary small mt-3">Your private notes on this item: <%= claim.item.identifiers %></div><% } %>
+<% if (['approved', 'completed'].includes(st)) { %><p class="small">Contact: <%= claim.claimant.email %><%= claim.claimant.phone ? ', ' + claim.claimant.phone : '' %></p><% } %>
+<% } else if (st === 'approved') { %><div class="alert alert-success">Approved. The item is <%= claim.item.storage === 'finder' ? 'with the finder, who will contact you' : 'at the ' + (claim.item.storage === 'security' ? 'security office' : 'lost-and-found desk') %>. Bring your college ID.</div><% } %>
+<% if (isManager && open) { %><form class="auth-card mt-3 mw-none" method="post" action="/claims/<%= claim._id %>/decision"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label class="form-label fw-semibold" for="note">Note to the claimant (required to reject or ask for more)</label><textarea class="form-control mb-3" id="note" name="note" rows="2" maxlength="500"></textarea>
+<div class="d-flex flex-wrap gap-2"><button class="btn btn-ll" name="action" value="approve">Approve</button><button class="btn btn-ll-ghost" name="action" value="more">Ask for more verification</button><button class="btn btn-ll-ghost" name="action" value="reject">Reject</button></div></form><% } %>
+<% if (isManager && st === 'approved') { %><form class="auth-card mt-3 mw-none" method="post" action="/claims/<%= claim._id %>/complete"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="form-label fw-semibold" for="hn">Handover note (optional)</label><input class="form-control mb-3" id="hn" name="note" maxlength="500"><button class="btn btn-ll" type="submit">Record handover</button></form><% } %>
+<% if (isClaimant && st === 'under_review') { %><form class="auth-card mt-3 mw-none" method="post" action="/claims/<%= claim._id %>/respond"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label class="form-label fw-semibold" for="rn">Send more details</label><textarea class="form-control mb-3" id="rn" name="note" rows="3" maxlength="500" required></textarea><button class="btn btn-ll" type="submit">Send</button></form><% } %>
+</div><div class="col-lg-5"><h2 class="h6 fw-bold">History</h2><ol class="timeline"><% claim.history.forEach(h => { %><li><strong><%= label(h.status) %></strong><span><%= h.by ? h.by.name : '' %> &middot; <%= new Date(h.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) %></span><% if (h.note) { %><em><%= h.note %></em><% } %></li><% }) %></ol></div></div></section>
+<%- include('../partials/footer') %>

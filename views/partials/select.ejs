@@ -1,0 +1,4 @@
+<div class="mb-3"><label class="form-label fw-semibold" for="<%= name %>"><%= label %></label>
+<select class="form-select <%= errors[name] ? 'is-invalid' : '' %>" id="<%= name %>" name="<%= name %>" <%= typeof req === 'undefined' || req ? 'required' : '' %>><option value="">Choose</option>
+<% options.forEach(o => { const v = Array.isArray(o) ? o[0] : o, t = Array.isArray(o) ? o[1] : o; %><option value="<%= v %>" <%= old[name] === v ? 'selected' : '' %>><%= t %></option><% }) %></select>
+<% if (errors[name]) { %><div class="invalid-feedback d-block"><%= errors[name].msg %></div><% } %></div>

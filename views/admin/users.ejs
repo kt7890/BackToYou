@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+<div class="container py-4"><div class="row g-4"><div class="col-lg-3"><%- include('../partials/sidebar', { area: 'admin', active: 'users' }) %></div><div class="col-lg-9">
+<h1 class="h3 fw-bold mb-3">Users</h1>
+<form class="filters mb-3" method="get"><div class="input-group"><input class="form-control" name="q" value="<%= q %>" placeholder="Search name, email, or ID" aria-label="Search users"><button class="btn btn-ll" type="submit">Search</button></div></form>
+<% if (users.length) { %><div class="table-responsive"><table class="table table-ll align-middle"><thead><tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+<% users.forEach(u => { const me = String(u._id) === String(user._id); %><tr><td><%= u.name %><br><small class="text-secondary"><%= u.email %></small></td>
+<td><form class="d-flex gap-1" method="post" action="/admin/users/<%= u._id %>/role"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select class="form-select form-select-sm" name="role" aria-label="Role for <%= u.name %>" <%= me ? 'disabled' : '' %>><% ['student','faculty','security','admin'].forEach(r => { %><option <%= u.role === r ? 'selected' : '' %>><%= r %></option><% }) %></select><button class="btn btn-ll-ghost btn-sm" <%= me ? 'disabled' : '' %>>Save</button></form></td>
+<td><span class="badge-ll badge-status"><%= u.status %></span></td>
+<td><form method="post" action="/admin/users/<%= u._id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="<%= u.status === 'active' ? 'suspended' : 'active' %>"><button class="btn btn-ll-ghost btn-sm" <%= me ? 'disabled' : '' %>><%= u.status === 'active' ? 'Suspend' : 'Reactivate' %></button></form></td></tr><% }) %></tbody></table></div>
+<% } else { %><div class="empty"><i class="bi bi-people" aria-hidden="true"></i><p>No users match your search.</p></div><% } %>
+</div></div></div>
+<%- include('../partials/footer') %>

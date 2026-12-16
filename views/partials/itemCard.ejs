@@ -1,0 +1,10 @@
+<a class="item-card" href="/items/<%= it._id %>">
+  <div class="item-thumb"><% if (it.image) { %><img src="<%= it.image %>" alt="<%= it.title %>" loading="lazy"><% } else { %><i class="bi bi-box-seam" aria-hidden="true"></i><% } %></div>
+  <div class="item-body">
+    <span class="badge-ll badge-<%= it.type %>"><%= it.type === 'found' ? 'Found' : 'Lost' %></span>
+    <% if (it.status && it.status !== 'active') { %><span class="badge-ll badge-status"><%= it.status %></span><% } %>
+    <h3><%= it.title %></h3>
+    <div class="meta"><i class="bi bi-geo-alt"></i> <%= it.location %></div>
+    <div class="meta"><%= it.category %> &middot; <%= new Date(it.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) %></div>
+  </div>
+</a>

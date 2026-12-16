@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<% const L = type === 'lost'; %>
+<section class="container py-5 mw-840">
+<% if (typeof editing === 'undefined' || !editing) { %><div class="btn-group mb-4" role="group" aria-label="Report type"><a class="btn <%= L ? 'btn-ll' : 'btn-ll-ghost' %>" href="/items/new/lost">I lost something</a><a class="btn <%= !L ? 'btn-ll' : 'btn-ll-ghost' %>" href="/items/new/found">I found something</a></div><% } %>
+<h1 class="h3 fw-bold mb-4"><%= title %></h1>
+<form class="auth-card wide mw-none" method="post" action="<%= typeof editing !== 'undefined' && editing ? '/items/' + item._id + '/edit' : '/items/new/' + type %>?_csrf=<%= csrfToken %>" enctype="multipart/form-data" novalidate data-type="<%= type %>" data-item-id="<%= typeof item !== 'undefined' && item ? item._id : '' %>"><div class="row"><div class="col-12"><div id="dup-warning" class="alert alert-warning d-none" role="status" aria-live="polite"></div></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'title', label: L ? 'Item name' : 'What did you find?', errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/select', { name: 'category', label: 'Category', options: CATEGORIES, errors, old }) %></div>
+<div class="col-12 mb-3"><label class="form-label fw-semibold" for="description">Description</label>
+<textarea class="form-control <%= errors.description ? 'is-invalid' : '' %>" id="description" name="description" rows="4" maxlength="2000" required><%= old.description || '' %></textarea>
+<% if (errors.description) { %><div class="invalid-feedback d-block"><%= errors.description.msg %></div><% } %></div>
+<div class="col-md-6"><%- include('../partials/select', { name: 'location', label: L ? 'Last seen location' : 'Where did you find it?', options: LOCATIONS, errors, old }) %></div>
+<div class="col-md-3"><%- include('../partials/field', { name: 'dateEvent', label: L ? 'Date lost' : 'Date found', type: 'date', errors, old }) %></div>
+<div class="col-md-3"><%- include('../partials/field', { name: 'timeApprox', label: 'Approximate time', type: 'time', req: false, errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'color', label: 'Colour', req: false, errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/field', { name: 'brand', label: 'Brand', req: false, errors, old }) %></div>
+<div class="col-12 mb-3"><label class="form-label fw-semibold" for="identifiers">Identifying marks <span class="text-secondary fw-normal">(private, only you and staff can see this)</span></label>
+<textarea class="form-control <%= errors.identifiers ? 'is-invalid' : '' %>" id="identifiers" name="identifiers" rows="2" maxlength="500"><%= old.identifiers || '' %></textarea>
+<% if (errors.identifiers) { %><div class="invalid-feedback d-block"><%= errors.identifiers.msg %></div><% } %></div>
+<% if (L) { %>
+<div class="col-md-6"><%- include('../partials/field', { name: 'reward', label: 'Reward (optional)', req: false, errors, old }) %></div>
+<div class="col-md-6"><%- include('../partials/select', { name: 'contactPref', label: 'Preferred contact', options: [['in-app','In-app messages'],['email','Email'],['phone','Phone']], req: false, errors, old }) %></div>
+<% } else { %>
+<div class="col-12"><%- include('../partials/select', { name: 'storage', label: 'Where is the item now?', options: Object.entries(STORAGE), errors, old }) %>
+<div id="sensitive-hint" class="alert alert-warning d-none" role="status" data-categories="<%= SENSITIVE.join('|') %>">This kind of item may hold personal details. Please hand it to the security office.</div></div>
+<div class="col-12 mb-3"><label class="form-label fw-semibold" for="questions">Verification questions <span class="text-secondary fw-normal">(optional, one per line, up to 5)</span></label>
+<textarea class="form-control" id="questions" name="questions" rows="3" placeholder="What is the wallpaper on the phone?"><%= old.questions || '' %></textarea>
+<div class="form-text">Claimants must answer these. Without your own questions, two standard ones are used. Do not include the answers here.</div></div>
+<% } %>
+<div class="col-12 mb-3"><label class="form-label fw-semibold" for="image">Photo (optional, JPG, PNG, or WebP, up to 3 MB)</label>
+<input class="form-control <%= errors.image ? 'is-invalid' : '' %>" type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+<% if (errors.image) { %><div class="invalid-feedback d-block"><%= errors.image.msg %></div><% } %>
+<img id="preview" class="img-fluid rounded mt-2 d-none preview-img" alt="Selected photo preview"></div></div>
+<button class="btn btn-ll" type="submit">Submit report</button></form></section>
+<script src="/js/item-form.js"></script>
+<%- include('../partials/footer') %>
